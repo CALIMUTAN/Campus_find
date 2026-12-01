@@ -19,6 +19,11 @@
     // fix/cf-017: badge count for the Notifications link below.
     $unreadNotificationCount = auth()->user()->unreadNotifications()->count();
 
+    // Suspension appeals waiting for an administrator's decision.
+    $pendingAppealCount = auth()->user()->isAdmin()
+        ? \App\Models\SuspensionAppeal::where('status', \App\Models\SuspensionAppeal::STATUS_PENDING)->count()
+        : 0;
+
     $mainLinks = [
         ['label' => 'Dashboard', 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard'), 'icon' => 'home'],
         ['label' => 'Browse items', 'href' => route('items.index'), 'active' => request()->routeIs('items.*'), 'icon' => 'search'],
@@ -42,6 +47,7 @@
             ['label' => 'Admin dashboard', 'href' => route('admin.dashboard'), 'active' => request()->routeIs('admin.dashboard'), 'icon' => 'home'],
             ['label' => 'Manage items', 'href' => route('admin.items.index'), 'active' => request()->routeIs('admin.items.*'), 'icon' => 'file'],
             ['label' => 'Review claims', 'href' => route('admin.claims.index'), 'active' => request()->routeIs('admin.claims.*'), 'icon' => 'claim'],
+            ['label' => 'Appeals', 'href' => route('admin.appeals.index'), 'active' => request()->routeIs('admin.appeals.*'), 'icon' => 'user', 'badge' => $pendingAppealCount],
             ['label' => 'Manage transactions', 'href' => route('admin.transactions.index'), 'active' => request()->routeIs('admin.transactions.*'), 'icon' => 'claim'],
             ['label' => 'Reports', 'href' => route('admin.reports.index'), 'active' => request()->routeIs('admin.reports.*'), 'icon' => 'file'],
             ['label' => 'Users', 'href' => route('admin.users.index'), 'active' => request()->routeIs('admin.users.*'), 'icon' => 'user'],

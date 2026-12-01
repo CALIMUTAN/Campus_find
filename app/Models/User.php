@@ -52,6 +52,19 @@ class User extends Authenticatable
         return $this->hasMany(Claim::class);
     }
 
+    /**
+     * Appeals this user has sent after being suspended.
+     */
+    public function suspensionAppeals(): HasMany
+    {
+        return $this->hasMany(SuspensionAppeal::class);
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
     public function isAdmin(): bool
     {
         return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_SUPER_ADMIN], true);
