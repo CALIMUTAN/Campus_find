@@ -9,6 +9,12 @@
 
     <x-auth-session-status class="mt-4" :status="session('status')" />
 
+    {{-- Suspension fix: on-theme pop-up + banner when a suspended account
+         tries to log in, or is signed out after being suspended. --}}
+    @if ($errors->has('suspended'))
+        <x-suspended-notice :message="$errors->first('suspended')" />
+    @endif
+
     <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5">
         @csrf
 

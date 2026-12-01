@@ -51,6 +51,20 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        // Suspension fix: the password was correct, but a suspended account is
+        // not allowed in. The session is thrown away so no login survives this.
+        $user = Auth::user();
+
+        if ($user && $user->suspended_at) {
+            Auth::guard('web')->logout();
+            $this->session()->invalidate();
+            $this->session()->regenerateToken();
+
+            throw ValidationException::withMessages([
+                'suspended' => 'Your account has been suspended by the administrator.',
+            ]);
+        }
     }
 
     /**
