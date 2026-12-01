@@ -10,6 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Signs out any logged-in user whose account has been suspended,
  * so a suspension takes effect on their very next request.
+ *
+ * Registered in bootstrap/app.php as part of the "web" middleware group.
  */
 class EnsureUserIsActive
 {
@@ -22,8 +24,10 @@ class EnsureUserIsActive
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
+            // The "suspended" key is what the login page uses to show the
+            // Account suspended notice instead of a plain field error.
             return redirect()->route('login')->withErrors([
-                'email' => 'Your account has been suspended. Please contact the administrator.',
+                'suspended' => 'Your account has been suspended by the administrator, so you have been signed out.',
             ]);
         }
 

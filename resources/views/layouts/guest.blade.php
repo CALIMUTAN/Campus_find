@@ -16,6 +16,7 @@
     <style>
         .font-display { font-family: 'Bricolage Grotesque', 'Figtree', ui-sans-serif, system-ui, sans-serif; }
         .font-body { font-family: 'Figtree', ui-sans-serif, system-ui, sans-serif; }
+        [x-cloak] { display: none !important; }
     </style>
 </head>
 
