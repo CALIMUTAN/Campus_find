@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\Admin\ClaimController as AdminClaimController;
+use App\Http\Controllers\Admin\SuspensionAppealController as AdminSuspensionAppealController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ItemController as AdminItemController;
 use App\Http\Controllers\Admin\ItemTransactionController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ClaimController;
+use App\Http\Controllers\SuspensionAppealController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
@@ -41,6 +43,16 @@ Route::get('/dashboard', function () {
             ->first(),
     ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+// Suspension lock screen and appeal (reachable while suspended)
+Route::middleware('auth')->group(function () {
+    Route::get('/suspended', [SuspensionAppealController::class, 'show'])
+        ->name('suspended.show');
+
+    Route::post('/suspended/appeal', [SuspensionAppealController::class, 'store'])
+        ->middleware('throttle:5,60')
+        ->name('suspended.appeal');
+});
 
 // Authenticated user features
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -93,6 +105,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/claims/{claim}', [AdminClaimController::class, 'show'])->name('claims.show');
         Route::post('/claims/{claim}/approve', [AdminClaimController::class, 'approve'])->name('claims.approve');
         Route::post('/claims/{claim}/reject', [AdminClaimController::class, 'reject'])->name('claims.reject');
+
+        // Suspension appeals sent by suspended students
+        Route::get('/appeals', [AdminSuspensionAppealController::class, 'index'])->name('appeals.index');
+        Route::post('/appeals/{appeal}/approve', [AdminSuspensionAppealController::class, 'approve'])->name('appeals.approve');
+        Route::post('/appeals/{appeal}/decline', [AdminSuspensionAppealController::class, 'decline'])->name('appeals.decline');
 
         // Admin reports and exports
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');

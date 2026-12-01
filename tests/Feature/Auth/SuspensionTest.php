@@ -26,7 +26,7 @@ test('an active user can still log in', function () {
     $response->assertRedirect(route('dashboard', absolute: false));
 });
 
-test('a user suspended during their session is signed out on the next request', function () {
+test('a user suspended during their session is sent to the suspension page', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user);
@@ -35,8 +35,7 @@ test('a user suspended during their session is signed out on the next request', 
 
     $response = $this->get('/dashboard');
 
-    $this->assertGuest();
-    $response->assertRedirect(route('login'));
+    $response->assertRedirect(route('suspended.show'));
 });
 
 test('a suspended user cannot open the report form', function () {
@@ -44,8 +43,7 @@ test('a suspended user cannot open the report form', function () {
 
     $response = $this->actingAs($user)->get('/report/lost');
 
-    $this->assertGuest();
-    $response->assertRedirect(route('login'));
+    $response->assertRedirect(route('suspended.show'));
 });
 
 test('a suspended user cannot submit a claim', function () {
@@ -53,6 +51,5 @@ test('a suspended user cannot submit a claim', function () {
 
     $response = $this->actingAs($user)->get('/claims');
 
-    $this->assertGuest();
-    $response->assertRedirect(route('login'));
+    $response->assertRedirect(route('suspended.show'));
 });
