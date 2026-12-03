@@ -19,7 +19,6 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     // Roles an admin can assign. Must match the values stored in users.role.
-        // Roles an admin can assign. Must match the values stored in users.role.
     public const ROLES = ['student', 'admin'];
 
     public const ROLE_ADMIN = 'admin';
@@ -60,5 +59,10 @@ class User extends Authenticatable
     public function isSuperAdmin(): bool
     {
         return $this->role === self::ROLE_SUPER_ADMIN;
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
     }
 }

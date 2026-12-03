@@ -235,3 +235,5 @@ class ReportController extends Controller
         return $value;
     }
 }
+
+// Reports Controller

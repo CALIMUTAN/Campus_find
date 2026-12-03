@@ -50,6 +50,15 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // Block suspended accounts right at login
+        if (Auth::user()->isSuspended()) {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'Your account has been suspended.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

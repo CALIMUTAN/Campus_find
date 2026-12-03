@@ -31,23 +31,19 @@ Route::get('/dashboard', function () {
     }
 
     return view('dashboard', [
-        // Preview only — "View all reports" on the page links to the full list.
         'reports' => $user->reports()->latest('date')->take(5)->get(),
         'claims' => $user->claims()->with('report')->latest()->take(5)->get(),
-        // Whichever approved claim is waiting on pickup, if any.
         'pickupClaim' => $user->claims()->with('report')
             ->where('status', Claim::STATUS_APPROVED)
             ->latest()
             ->first(),
     ]);
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth', 'not.suspended', 'verified'])->name('dashboard'); // <- added not.suspended
 
 // Authenticated user features
-Route::middleware(['auth', 'verified'])->group(function () {
-    // "My reports" — everything the logged-in user has submitted.
+Route::middleware(['auth', 'not.suspended', 'verified'])->group(function () { // <- added not.suspended
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
 
-    // Dashboard buttons: "I lost an item" and "I found an item"
     Route::get('/report/{type}', [ReportController::class, 'create'])
         ->whereIn('type', ['lost', 'found'])
         ->name('reports.create');
@@ -55,27 +51,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->whereIn('type', ['lost', 'found'])
         ->name('reports.store');
 
-    // User notifications
     Route::get('/notifications', [NotificationController::class, 'index'])
         ->name('notifications.index');
-
     Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
         ->name('notifications.read');
-
     Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
         ->name('notifications.readAll');
 
-    // User claims
     Route::get('/claims', [ClaimController::class, 'index'])->name('claims.index');
     Route::get('/items/{report}/claim', [ClaimController::class, 'create'])->name('claims.create');
     Route::post('/items/{report}/claim', [ClaimController::class, 'store'])->name('claims.store');
 
     // Administrator features
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
-
         Route::get('/', AdminDashboardController::class)->name('dashboard');
 
-        // Admin drop-offs and pickups
         Route::get('/transactions', [ItemTransactionController::class, 'index'])
             ->name('transactions.index');
         Route::post('/transactions/{report}/drop-off', [ItemTransactionController::class, 'recordDropOff'])
@@ -83,23 +73,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/transactions/{claim}/pickup', [ItemTransactionController::class, 'confirmPickup'])
             ->name('transactions.pickup');
 
-        // Admin item management
         Route::get('/items', [AdminItemController::class, 'index'])->name('items.index');
         Route::get('/items/{report}/edit', [AdminItemController::class, 'edit'])->name('items.edit');
         Route::patch('/items/{report}', [AdminItemController::class, 'update'])->name('items.update');
 
-        // Admin claim review and decisions (Increment 12)
         Route::get('/claims', [AdminClaimController::class, 'index'])->name('claims.index');
         Route::get('/claims/{claim}', [AdminClaimController::class, 'show'])->name('claims.show');
         Route::post('/claims/{claim}/approve', [AdminClaimController::class, 'approve'])->name('claims.approve');
         Route::post('/claims/{claim}/reject', [AdminClaimController::class, 'reject'])->name('claims.reject');
 
-        // Admin reports and exports
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/export/csv', [AdminReportController::class, 'csv'])->name('reports.csv');
         Route::get('/reports/export/pdf', [AdminReportController::class, 'pdf'])->name('reports.pdf');
 
-        // Admin user management
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::get('/users/{user}', [AdminUserController::class, 'show'])->name('users.show');
         Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.role');
@@ -108,7 +94,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'not.suspended'])->group(function () { // <- added not.suspended
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
